@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node.js
+node_modules/
+dist/
+coverage/
+*.log
+
+# Windows
+Thumbs.db
+Desktop.ini
