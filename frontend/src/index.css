@@ -1,1 +1,342 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("./assets/hanken-grotesk.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* The MedAlert colors and font. Every page uses these names. */
+@theme {
+  --font-sans: "Hanken Grotesk", system-ui, sans-serif;
+  --color-ink: #1d2b30;
+  --color-muted: #4b5b61;
+  --color-teal: #1d5561;
+  --color-mist: #e1ebec;
+}
+
+@layer base {
+  body {
+    background: #7d5d42;
+    color: var(--color-ink);
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid #f2a65a;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* ---------- Parts used on every page ---------- */
+  .top-bar {
+    @apply fixed inset-x-0 top-0 z-10 flex h-14 items-center justify-between bg-white/95 px-4 shadow-md;
+  }
+  .logo {
+    @apply flex items-center gap-2.5 text-[22px] font-semibold;
+  }
+  .profile-button {
+    @apply flex size-11 items-center justify-center rounded-xl bg-mist text-teal;
+  }
+  .computer-menu {
+    @apply hidden;
+  }
+  .phone-menu {
+    @apply fixed inset-x-0 bottom-0 z-10 flex justify-center gap-1 bg-white px-2 pt-1.5 shadow-[0_-3px_12px_rgb(48_56_60/.18)];
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  .phone-menu > * {
+    @apply flex min-h-13 max-w-28 flex-1 flex-col items-center justify-center rounded-xl text-[13px] font-semibold;
+  }
+  .phone-menu [aria-current],
+  .computer-menu [aria-current] {
+    @apply bg-teal text-white;
+  }
+  .notice {
+    @apply fixed inset-x-4 top-18 z-20 mx-auto flex max-w-md items-center justify-between gap-4 rounded-xl bg-ink py-2 pr-2 pl-4 text-white shadow-lg;
+  }
+  .notice button {
+    @apply min-h-11 rounded-lg px-3 font-semibold underline;
+  }
+  .button {
+    @apply inline-flex items-center justify-center bg-teal font-semibold text-white hover:bg-[#164550];
+    gap: 0.5em;
+    min-height: max(44px, 3em);
+    padding-inline: 1em;
+    border-radius: 0.75em;
+  }
+  .chip {
+    @apply inline-block rounded-full font-semibold whitespace-nowrap;
+    font-size: max(12px, 0.875em);
+    padding: 0.2em 0.75em;
+  }
+  .chip-soon {
+    background: #ffe4c4;
+    color: #7a3d00;
+  }
+  .chip-ok {
+    background: #dbeedd;
+    color: #1c5230;
+  }
+  .chip-expired {
+    background: #f9d6d2;
+    color: #8a1c12;
+  }
+
+  /* ---------- Home page ----------
+     The picture and everything on it share one size unit, --u.
+     When the window grows or shrinks, --u changes, so the words stay on the
+     mirror and the tags stay under the shelf. */
+  .scene {
+    --u: clamp(0.82px, min(100vw / 390, max(100svh / 844, 1px)), 1.6px);
+    --picture-width: 690;
+    --table-top: 684;
+    position: relative;
+    min-height: 100svh;
+    overflow: clip;
+    /* Plain wall and table colors, seen only when the window is larger than the picture */
+    background: linear-gradient(#8f9a9e, #7f898c calc(var(--table-top) * var(--u)), #5b4738 0, #7d5d42 calc(1000 * var(--u)));
+  }
+  .scene::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: calc(var(--picture-width) * var(--u));
+    height: calc(1000 * var(--u));
+    transform: translateX(-50%);
+    background: url("./assets/home-phone.jpg") center / 100% 100%;
+    /* fades the picture's edges into those colors */
+    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(#000 92%, transparent);
+    mask-composite: intersect;
+  }
+  .stage {
+    position: relative;
+    width: calc(390 * var(--u));
+    height: calc(844 * var(--u));
+    margin-inline: auto;
+    font-size: calc(16 * var(--u));
+    line-height: 1.4;
+  }
+  .stage > * {
+    position: absolute;
+  }
+  .computer-only,
+  .tagline {
+    display: none;
+  }
+
+  .mirror {
+    top: calc(136 * var(--u));
+    left: calc(85 * var(--u));
+    width: calc(220 * var(--u));
+    text-align: center;
+  }
+  .mirror h1 {
+    font-size: 1.75em;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  .mirror h1 span {
+    display: block;
+    font-size: 0.643em;
+  }
+  .mirror .chip {
+    margin-top: 0.8em;
+  }
+  .finder {
+    top: calc(330 * var(--u));
+    left: calc(20 * var(--u));
+    width: calc(350 * var(--u));
+    display: flex;
+    gap: 0.5em;
+  }
+  .search-box {
+    @apply flex min-w-0 flex-1 items-center bg-white text-muted shadow-md;
+    gap: 0.5em;
+    padding-inline: 0.875em;
+    border-radius: 0.75em;
+  }
+  .search-box:focus-within {
+    outline: 3px solid #f2a65a;
+    outline-offset: 2px;
+  }
+  .search-box input {
+    width: 100%;
+    min-width: 0;
+    min-height: max(44px, 3em);
+    outline: none;
+    font-size: max(16px, 1em); /* iPhones zoom in on boxes with smaller text */
+    color: var(--color-ink);
+  }
+  .search-box input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .shelf {
+    top: calc(498 * var(--u));
+    left: calc(17 * var(--u));
+    width: calc(356 * var(--u));
+    display: flex;
+    justify-content: space-between;
+  }
+  .tag {
+    position: relative;
+    width: calc(114 * var(--u));
+    margin-top: 0.8em;
+    padding: 0.45em 0.1em 0.55em;
+    border-radius: 5px;
+    background: #fff;
+    box-shadow: 0 4px 10px rgb(25 35 30 / 0.3);
+    text-align: center;
+  }
+  .tag::before {
+    /* the string that holds the tag */
+    content: "";
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: 50%;
+    width: 0.8em;
+    height: 0.8em;
+    transform: translateX(-50%);
+    background: #4d4234;
+    clip-path: polygon(0 0, 14% 0, 50% 86%, 86% 0, 100% 0, 56% 100%, 44% 100%);
+  }
+  .tag > * {
+    display: block;
+    font-size: max(12px, 0.8125em);
+    line-height: 1.35;
+    color: var(--color-muted);
+  }
+  .tag strong {
+    font-size: max(13px, 0.94em);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .tag .chip {
+    display: table;
+    margin: 0.4em auto 0;
+  }
+  .tag .chip-soon { color: #7a3d00; }
+  .tag .chip-ok { color: #1c5230; }
+  .tag .chip-expired { color: #8a1c12; }
+
+  .footnote {
+    top: calc(621 * var(--u));
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: max(12px, 0.8125em);
+  }
+  .add-button {
+    top: calc(714 * var(--u));
+    left: calc(20 * var(--u));
+    width: calc(350 * var(--u));
+  }
+
+  /* ---------- Computer ---------- */
+  @media (min-width: 1024px) {
+    .top-bar {
+      @apply px-8;
+    }
+    .phone-menu,
+    .profile-button,
+    .phone-only {
+      display: none;
+    }
+    .computer-only {
+      display: inline;
+    }
+    .computer-menu {
+      @apply flex gap-0.5;
+    }
+    .computer-menu > * {
+      @apply flex min-h-11 items-center rounded-[10px] px-2 text-[15px] font-medium xl:px-3;
+    }
+    .computer-menu button:hover {
+      @apply bg-mist;
+    }
+
+    .scene {
+      --u: max(0.8px, min(100vw / 1280, 100svh / 660));
+      --picture-width: 2080;
+      --table-top: 657;
+    }
+    .scene::before {
+      background-image: url("./assets/home-computer.jpg");
+    }
+    .stage {
+      width: calc(1280 * var(--u));
+      height: calc(620 * var(--u));
+    }
+    .mirror {
+      top: calc(196 * var(--u));
+      left: calc(135 * var(--u));
+      width: calc(390 * var(--u));
+    }
+    .mirror h1 {
+      font-size: 2.25em;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+    }
+    .mirror h1 span {
+      font-size: 1em;
+    }
+    .tagline {
+      display: block;
+      margin-top: 0.5em;
+      font-size: 1.06em;
+    }
+    .finder {
+      top: calc(325 * var(--u));
+      left: calc(175 * var(--u));
+      width: calc(310 * var(--u));
+      flex-direction: column;
+      gap: 0.6em;
+    }
+    .search-box {
+      border: 1px solid #6b8288;
+      box-shadow: none;
+      flex: none;
+    }
+    .shelf {
+      top: calc(315 * var(--u));
+      left: calc(731 * var(--u));
+      width: calc(502 * var(--u));
+    }
+    .tag {
+      width: calc(160 * var(--u));
+      margin-top: 1.4em;
+      padding: 0.6em 0.3em 0.75em;
+    }
+    .tag::before {
+      width: 1.2em;
+      height: 1.4em;
+    }
+    .tag > * {
+      font-size: max(12px, 0.94em);
+    }
+    .tag strong {
+      font-size: 1.3em;
+    }
+    .tag .chip {
+      font-size: max(12px, 0.875em);
+    }
+    .add-button {
+      top: calc(494 * var(--u));
+      left: calc(877 * var(--u));
+      width: calc(210 * var(--u));
+    }
+    .footnote {
+      top: calc(552 * var(--u));
+      left: calc(731 * var(--u));
+      width: calc(502 * var(--u));
+      font-size: max(12px, 0.875em);
+    }
+  }
+}
