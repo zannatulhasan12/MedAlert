@@ -50,5 +50,6 @@ and `npm.cmd test` in `frontend`.
 | Phase | Status |
 |---|---|
 | 1. Development environment and foundation | Implemented and tested |
-| 2. System architecture and database design | Next |
-| 3 to 14 | Planned |
+| 2. System architecture and database design | Designed |
+| 3. Authentication and user management | Implemented and tested |
+| 4 to 14 | Planned |

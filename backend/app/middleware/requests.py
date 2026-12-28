@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from fastapi import Request, Response
 
 from app.core.errors import error_response
+from app.services.audit import current_request_id
 
 logger = logging.getLogger("medalert")
 
@@ -27,6 +28,7 @@ def comes_from_another_website(request: Request) -> bool:
 async def handle_request(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     request_id = secrets.token_hex(6)
     request.state.request_id = request_id
+    current_request_id.set(request_id)
     started = time.perf_counter()
 
     if request.method not in SAFE_METHODS and comes_from_another_website(request):

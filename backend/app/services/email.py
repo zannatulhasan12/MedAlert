@@ -35,3 +35,11 @@ def send_reset_password(to: str, token: str) -> None:
         f"Link: {settings.frontend_url}/reset-password?token={token}\nCode: {token}\n"
         "It works once, for 30 minutes. If you did not ask for it, ignore this email.",
     )
+
+
+def send_invitation(to: str, pharmacy_name: str, role_name: str) -> None:
+    _show(
+        to,
+        f"{pharmacy_name} invited you to MedAlert",
+        f"Role: {role_name}\nLog in with this email to accept or decline. If you have no account, register first.",
+    )

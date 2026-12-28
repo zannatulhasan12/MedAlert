@@ -38,9 +38,21 @@ def emailed_code(capsys: pytest.CaptureFixture[str]) -> Callable[[], str]:
 
 
 @pytest.fixture
-def logged_in(client: TestClient, emailed_code: Callable[[], str]) -> TestClient:
-    form = {"email": EMAIL, "password": PASSWORD, "full_name": "Test Person"}
-    client.post("/api/auth/register", json=form)
-    client.post("/api/auth/verify-email", json={"token": emailed_code()})
-    client.post("/api/auth/login", json={"email": EMAIL, "password": PASSWORD})
-    return client
+def new_person(client: TestClient, emailed_code: Callable[[], str]) -> Callable[[str], TestClient]:
+    """Registers a person and returns their own logged-in browser."""
+
+    def make(email: str) -> TestClient:
+        browser = TestClient(app, base_url="https://testserver")
+        browser.post(
+            "/api/auth/register", json={"email": email, "password": PASSWORD, "full_name": "Test Person"}
+        )
+        browser.post("/api/auth/verify-email", json={"token": emailed_code()})
+        assert browser.post("/api/auth/login", json={"email": email, "password": PASSWORD}).status_code == 200
+        return browser
+
+    return make
+
+
+@pytest.fixture
+def logged_in(new_person: Callable[[str], TestClient]) -> TestClient:
+    return new_person(EMAIL)

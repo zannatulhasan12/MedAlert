@@ -16,7 +16,7 @@ def known_timezone(value: str) -> str:
 
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
 Password = Annotated[str, Field(min_length=12, max_length=128)]
-FullName = Annotated[
+Name = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=100, pattern=NO_CONTROL_CHARACTERS),
 ]
@@ -31,7 +31,7 @@ class Message(BaseModel):
 class RegisterIn(BaseModel):
     email: Email
     password: Password
-    full_name: FullName
+    full_name: Name
 
 
 class LoginIn(BaseModel):
@@ -61,7 +61,7 @@ class ProfileOut(BaseModel):
 
 # In the two PATCH forms a box can be left out, and then it is not changed.
 class ProfileIn(BaseModel):
-    full_name: FullName = Field(default=None)
+    full_name: Name = Field(default=None)
     phone: Phone | None = None
 
 

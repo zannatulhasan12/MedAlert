@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
-from app.api import auth, me
+from app.api import admin, auth, me, pharmacies
 from app.core.database import engine
 from app.core.errors import add_error_handlers
 from app.middleware.requests import handle_request
@@ -17,6 +17,8 @@ app.middleware("http")(handle_request)
 add_error_handlers(app)
 app.include_router(auth.router)
 app.include_router(me.router)
+app.include_router(pharmacies.router)
+app.include_router(admin.router)
 
 
 @app.get("/api/health")

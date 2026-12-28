@@ -2,9 +2,11 @@
 
 from fastapi import APIRouter
 
-from app.api.deps import CurrentUser, Db
+from app.api.deps import CurrentUser, Db, RecordId
 from app.models import User
-from app.schemas.account import ProfileIn, ProfileOut, SettingsIn, SettingsOut
+from app.schemas.account import Message, ProfileIn, ProfileOut, SettingsIn, SettingsOut
+from app.schemas.pharmacy import MyPharmacyOut
+from app.services import pharmacies
 
 router = APIRouter(prefix="/api/me", tags=["My profile"])
 
@@ -43,3 +45,21 @@ def change_settings(form: SettingsIn, user: CurrentUser, db: Db) -> SettingsOut:
         setattr(user.settings, name, value)
     db.commit()
     return SettingsOut.model_validate(user.settings)
+
+
+@router.get("/pharmacies")
+def see_my_pharmacies(user: CurrentUser, db: Db) -> list[MyPharmacyOut]:
+    """Where I work, my role there, and invitations I have not answered."""
+    return pharmacies.my_pharmacies(db, user)
+
+
+@router.post("/pharmacies/{pharmacy_id}/accept")
+def accept_invitation(pharmacy_id: RecordId, user: CurrentUser, db: Db) -> Message:
+    pharmacies.answer_invitation(db, user, pharmacy_id, accept=True)
+    return Message(message="You joined this pharmacy.")
+
+
+@router.post("/pharmacies/{pharmacy_id}/decline")
+def decline_invitation(pharmacy_id: RecordId, user: CurrentUser, db: Db) -> Message:
+    pharmacies.answer_invitation(db, user, pharmacy_id, accept=False)
+    return Message(message="You declined the invitation.")
