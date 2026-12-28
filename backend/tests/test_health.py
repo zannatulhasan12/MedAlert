@@ -28,4 +28,4 @@ def test_database_health_when_database_is_down(monkeypatch) -> None:
     response = client.get("/api/health/database")
 
     assert response.status_code == 503
-    assert response.json() == {"detail": "Database not available"}
+    assert response.json()["error"]["message"] == "Database not available"

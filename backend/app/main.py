@@ -1,10 +1,22 @@
+import logging
+
 from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
+from app.api import auth, me
 from app.core.database import engine
+from app.core.errors import add_error_handlers
+from app.middleware.requests import handle_request
+
+logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s %(message)s")
+logging.getLogger("medalert").setLevel(logging.INFO)
 
 app = FastAPI(title="MedAlert API")
+app.middleware("http")(handle_request)
+add_error_handlers(app)
+app.include_router(auth.router)
+app.include_router(me.router)
 
 
 @app.get("/api/health")
